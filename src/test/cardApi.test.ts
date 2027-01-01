@@ -45,7 +45,7 @@ describe("README rank card API", () => {
     const body = await response.text();
 
     expect(response.status).toBe(200);
-    expect(body).toContain('fill="#ffffff"');
+    expect(body).toContain('<rect width="480" height="144" fill="#ffffff"/>');
   });
 
   it("sets the SVG content type and security header on a successful response", async () => {
