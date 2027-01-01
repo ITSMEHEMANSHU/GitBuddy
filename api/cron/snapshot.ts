@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import { timingSafeEqual } from "node:crypto";
 import { getStore } from "../leaderboard.js";
 import { rankAll, utcDay } from "../../src/server/leaderboard.js";
 
@@ -14,7 +15,10 @@ function json(status: number, body: unknown): Response {
 
 function authorized(req: Request): boolean {
   const secret = env.CRON_SECRET;
-  return Boolean(secret) && req.headers.get("authorization") === `Bearer ${secret}`;
+  if (!secret) return false;
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const supplied = Buffer.from(req.headers.get("authorization") ?? "");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 function daysBefore(day: string, days: number): string {
